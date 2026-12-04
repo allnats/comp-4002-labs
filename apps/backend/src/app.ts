@@ -2,7 +2,7 @@ import "dotenv/config";
 import express from "express";
 import cors from "cors";
 import type { Request, Response, NextFunction } from "express";
-
+import { clerkMiddleware } from "@clerk/express";
 import { employeeRoutes } from "./routes/employeeRoute";
 import { roleRoutes } from "./routes/roleRoute";
 
@@ -16,6 +16,11 @@ if (!frontendUrl) {
 
 // MIDDLEWARE
 app.use(cors({ origin: frontendUrl }));
+app.use(
+  clerkMiddleware({
+    authorizedParties: [frontendUrl],
+  }),
+);
 app.use(express.json());
 
 // ROUTES
