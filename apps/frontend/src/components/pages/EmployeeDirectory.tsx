@@ -5,11 +5,13 @@ import type Employee from "../../models/employee";
 import useEmployee from "../hooks/useEmployee";
 import Header from "../common/header/Header";
 import EmployeeForm from "../EmployeeForm";
+import { useIsAdmin } from "../hooks/useIsAdmin";
 import "./EmployeeDirectory.css";
 
 export default function EmployeeDirectory() {
   const { employeeDepartment, setEmployeeDepartment, isLoading, hasError } =
     useEmployee();
+  const isAdmin = useIsAdmin();
 
   const departmentList: string[] = employeeDepartment.length
     ? employeeDepartment.map((d) => d.name)
@@ -23,22 +25,20 @@ export default function EmployeeDirectory() {
       />
 
       {!hasError.status && !isLoading && (
-        <ListDepartments data={employeeDepartment} />
+        <Show when="signed-in" fallback={<GuestView />}>
+          <ListDepartments data={employeeDepartment} />
+        </Show>
       )}
 
       {hasError.status && <p>Error fetching employee departments</p>}
       {isLoading && <p>Fetching employee data...</p>}
 
-      <Show when="signed-in">
+      {isAdmin && (
         <EmployeeForm
           departmentList={departmentList}
           updateEmployeeDept={setEmployeeDepartment}
         />
-      </Show>
-      <Show when="signed-out">
-        <h3>Add a new Employee</h3>
-        <p>You must be logged in to add a new employee.</p>
-      </Show>
+      )}
     </>
   );
 }
@@ -65,6 +65,15 @@ function ListEmployees({ names }: { names: Employee[] }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+function GuestView() {
+  return (
+    <div>
+      <h3>Employee Directory</h3>
+      <p>You must be logged in to view the employee directory.</p>
+    </div>
   );
 }
 
