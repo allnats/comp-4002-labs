@@ -1,3 +1,4 @@
+import { Show } from "@clerk/react";
 import type Department from "../../models/department";
 import type Employee from "../../models/employee";
 
@@ -28,10 +29,16 @@ export default function EmployeeDirectory() {
       {hasError.status && <p>Error fetching employee departments</p>}
       {isLoading && <p>Fetching employee data...</p>}
 
-      <EmployeeForm
-        departmentList={departmentList}
-        updateEmployeeDept={setEmployeeDepartment}
-      />
+      <Show when="signed-in">
+        <EmployeeForm
+          departmentList={departmentList}
+          updateEmployeeDept={setEmployeeDepartment}
+        />
+      </Show>
+      <Show when="signed-out">
+        <h3>Add a new Employee</h3>
+        <p>You must be logged in to add a new employee.</p>
+      </Show>
     </>
   );
 }
