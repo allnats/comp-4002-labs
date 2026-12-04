@@ -55,12 +55,14 @@ async function createEmployee(
   firstName: string,
   lastName: string | undefined,
   department: string,
+  token: string,
 ) {
   try {
     const response = await fetch(endpoint, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
       },
       body: JSON.stringify({ firstName, lastName, department }),
     });

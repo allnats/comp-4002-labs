@@ -23,6 +23,6 @@ export async function getRoleNames() {
   return await roleRepo.getRoleNames();
 }
 
-export async function addRole(newRole: NewRole) {
-  return await roleRepo.createRole(newRole);
+export async function addRole(newRole: NewRole, token: string) {
+  return await roleRepo.createRole(newRole, token);
 }

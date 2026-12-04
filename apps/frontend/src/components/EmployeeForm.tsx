@@ -3,6 +3,7 @@ import type Department from "../models/department";
 import useFormInput from "./hooks/useFormInput";
 import employeeService from "./services/employeeService";
 import { EmployeeAPIResponse } from "../models/employee";
+import { useAuth } from "@clerk/react";
 
 type EmployeeFormProps = {
   departmentList: string[];
@@ -16,6 +17,7 @@ function EmployeeForm({
   const firstName = useFormInput("");
   const lastName = useFormInput("");
   const department = useFormInput("");
+  const { getToken } = useAuth();
 
   function clearFields() {
     firstName.setValue("");
@@ -44,26 +46,40 @@ function EmployeeForm({
     }
 
     // This this the block of code to update employees in lab 3.1 and after
-    const newEmployee: EmployeeAPIResponse =
-      await employeeService.createEmployee(
-        firstName.value,
-        lastName.value,
-        department.value,
+    try {
+      const token = await getToken();
+      if (!token) {
+        throw new Error("You must be logged in");
+      }
+
+      const newEmployee: EmployeeAPIResponse =
+        await employeeService.createEmployee(
+          firstName.value,
+          lastName.value,
+          department.value,
+          token,
+        );
+
+      // This is the block of code to update employees pre lab 3.1
+      updateEmployeeDept((currentList) =>
+        currentList.map((currentDepartment) => {
+          if (currentDepartment.name === department.value) {
+            return {
+              ...currentDepartment,
+              employees: [...currentDepartment.employees, newEmployee],
+            };
+          }
+
+          return currentDepartment;
+        }),
       );
-
-    // This is the block of code to update employees pre lab 3.1
-    updateEmployeeDept((currentList) =>
-      currentList.map((currentDepartment) => {
-        if (currentDepartment.name === department.value) {
-          return {
-            ...currentDepartment,
-            employees: [...currentDepartment.employees, newEmployee],
-          };
-        }
-
-        return currentDepartment;
-      }),
-    );
+    } catch (err) {
+      console.error(err);
+      if (err instanceof Error) {
+        alert(err.message);
+      }
+      return;
+    }
 
     clearFields();
   }
