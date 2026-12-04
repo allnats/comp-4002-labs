@@ -3,3 +3,9 @@
   width: 100%;
   justify-content: space-around;
 }
+
+.navbar .login-buttons {
+  display: flex;
+  gap: 5px;
+  justify-content: flex-end;
+}

@@ -3,6 +3,7 @@ import useFormInput from "./hooks/useFormInput";
 import type { Role, NewRole } from "../models/role";
 import * as roleService from "./services/roleService";
 import useEmployee from "./hooks/useEmployee";
+import { useAuth } from "@clerk/react";
 
 function OrganizationForm({
   createNewRole,
@@ -12,6 +13,7 @@ function OrganizationForm({
   const role = useFormInput("");
   const employee_id = useFormInput("");
   const { getAllEmployees } = useEmployee();
+  const { getToken } = useAuth();
 
   function clearFields() {
     role.setValue("");
@@ -45,8 +47,13 @@ function OrganizationForm({
     }
 
     try {
+      const token = await getToken();
+      if (!token) {
+        throw new Error("You must be logged in.");
+      }
+
       // This one updates the repo (for persistence, when unmounted)
-      const response = await roleService.addRole(newRole);
+      const response = await roleService.addRole(newRole, token);
       if ("error" in response) {
         alert(response.error);
         return;

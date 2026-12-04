@@ -1,5 +1,6 @@
 import { NavLink } from "react-router";
 import "./Navbar.css";
+import { Show, SignInButton, SignUpButton, UserButton } from "@clerk/react";
 
 function Navbar() {
   return (
@@ -8,6 +9,21 @@ function Navbar() {
         Organization
       </NavLink>
       <NavLink to="/employees">Employees</NavLink>
+      <Show when="signed-out">
+        <div className="login-buttons">
+          {/* Login button */}
+          <SignInButton mode="modal">
+            <button>Login</button>
+          </SignInButton>
+          {/* Sign-up button */}
+          <SignUpButton mode="modal">
+            <button>Sign-up</button>
+          </SignUpButton>
+        </div>
+      </Show>
+      <Show when="signed-in">
+        <UserButton />
+      </Show>
     </nav>
   );
 }

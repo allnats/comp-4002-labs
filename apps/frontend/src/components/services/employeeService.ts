@@ -41,8 +41,9 @@ async function createEmployee(
   firstName: string,
   lastname: string | undefined,
   department: string,
+  token: string,
 ): Promise<EmployeeAPIResponse> {
-  return employeeRepo.createEmployee(firstName, lastname, department);
+  return employeeRepo.createEmployee(firstName, lastname, department, token);
 }
 
 const employeeService = {

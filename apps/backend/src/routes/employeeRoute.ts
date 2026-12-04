@@ -5,6 +5,8 @@ import {
   validateGetDepartmentEmployees,
 } from "../validations/employeeValidation";
 
+import { requireUser } from "../middleware/requireUser";
+
 export const employeeRoutes = Router();
 
 employeeRoutes.get("/", employeeController.getAllDepartments);
@@ -19,6 +21,7 @@ employeeRoutes.get(
 
 employeeRoutes.post(
   "/",
+  requireUser,
   validateCreateEmployee,
   employeeController.createEmployee,
 );

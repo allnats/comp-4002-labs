@@ -22,13 +22,14 @@ export async function getRoleNames() {
   return await readJson<string[]>(response);
 }
 
-export async function createRole(newRole: NewRole) {
+export async function createRole(newRole: NewRole, token: string) {
   try {
     const { name, employee_id } = newRole;
     const response = await fetch(endpoint, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        Authorization: `Bearer ${token}`,
       },
       body: JSON.stringify({ name, employee_id }),
     });
