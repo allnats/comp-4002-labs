@@ -2,10 +2,11 @@ import "./Organization.css";
 import Header from "../common/header/Header";
 import OrganizationForm from "../OrganizationForm";
 import useOrganization from "../hooks/useOrganization";
-import { Show } from "@clerk/react";
+import { useIsAdmin } from "../hooks/useIsAdmin";
 
 function Organization() {
   const { roles, createNewRole } = useOrganization();
+  const isAdmin = useIsAdmin();
 
   return (
     <>
@@ -29,13 +30,7 @@ function Organization() {
           </tbody>
         </table>
       </div>
-      <Show when="signed-in">
-        <OrganizationForm createNewRole={createNewRole} />
-      </Show>
-      <Show when="signed-out">
-        <h3>Add a new Role</h3>
-        <p>You must be logged in to create a new role</p>
-      </Show>
+      {isAdmin && <OrganizationForm createNewRole={createNewRole} />}
     </>
   );
 }
